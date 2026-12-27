@@ -316,8 +316,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; lette
 .dock-row { position: relative; z-index: 1; }
 
 /* hero tunnel */
-.tunnel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --m1: 14.5%; --m2: 19%; --f2: 125%;
-  mask-image: linear-gradient(90deg, #000 0, #000 var(--m1), transparent var(--m2), transparent calc(100% - var(--m2)), #000 calc(100% - var(--m1)), #000 100%), linear-gradient(180deg, #000 calc(var(--f2) - 28%), transparent var(--f2));
+.tunnel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --m1: 14.5%; --m2: 19%; --f2: 120%;
+  mask-image: linear-gradient(90deg, #000 0, #000 var(--m1), transparent var(--m2), transparent calc(100% - var(--m2)), #000 calc(100% - var(--m1)), #000 100%), linear-gradient(180deg, #000 calc(var(--f2) - 16%), transparent var(--f2));
   mask-composite: intersect; }
 .tunnel-view { position: absolute; left: 50%; top: 50%; transform-origin: center; }
 .tunnel-stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }

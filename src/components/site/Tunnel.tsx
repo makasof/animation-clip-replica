@@ -4,7 +4,7 @@ import { STRIP_SCREENS } from "./Screens";
 /**
  * Hero backdrop: filmstrips of screens on the inside of a big sphere, seen from its back wall, so the
  * strips bow outwards at mid-height. On load the blank strips wipe up from the bottom, then screens fade in;
- * scrolling away zooms in, pulls the strips towards the centre, splits the screens apart and fades the bottom out. Each strip is its own ring drawn in its own layer (outer strip at
+ * scrolling away keeps the backdrop pinned while it slides towards the centre and fades out from the bottom. Each strip is its own ring drawn in its own layer (outer strip at
  * the bottom), so the visible seams are the clean outer edges of the strips nearer the page centre.
  * Measurements are taken at a 1323px-wide design and scaled to the real width.
  */
@@ -18,6 +18,9 @@ const RAD = Math.PI / 180;
 type Strip = { side: "l" | "r"; depth: 0 | 1 | 2; out: number; inn: number; n: number; speed: number };
 // `out`/`inn` are the strip's edges in degrees from straight ahead; `inn` runs under the next strip.
 const STRIPS: Strip[] = [
+  // furthest strips sit off-screen until the page scrolls and both sides slide inwards
+  { side: "l", depth: 0, out: 84, inn: 58, n: 24, speed: 11.5 },
+  { side: "r", depth: 0, out: 84, inn: 58, n: 24, speed: 11.5 },
   { side: "l", depth: 0, out: 62, inn: 37, n: 24, speed: 9.9 },
   { side: "r", depth: 0, out: 62, inn: 41, n: 24, speed: 9.9 },
   { side: "l", depth: 1, out: 49, inn: 36.5, n: 44, speed: 7.6 },
@@ -28,7 +31,7 @@ const STRIPS: Strip[] = [
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const WIPE_MS = 700;
-const WIPE_DELAY = [0, 50, 130, 90, 210, 170]; // ms, per strip
+const WIPE_DELAY = [0, 0, 0, 50, 130, 90, 210, 170]; // ms, per strip
 
 type Item = { lam: number; step: number; speed: number; off: number; i: number };
 
@@ -101,20 +104,24 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
         layer.style.clipPath = `polygon(0 ${y + tilt}%, 100% ${y - tilt}%, 100% 100%, 0 100%)`;
       });
 
-      // scrolling away from the hero
+      // Scrolling away: the backdrop stays pinned to the screen while the page moves, the hero's bottom edge
+      // fades it out as it rises, and each side slides towards the centre and grows a little.
       const gone = reduce ? 0 : Math.max(0, -(el.parentElement ?? el).getBoundingClientRect().top);
       const sp = Math.min(1, gone / Math.max(1, el.clientHeight));
       if (sp !== lastSp) {
         lastSp = sp;
-        el.style.setProperty("--m1", `${14.5 + 9 * sp}%`);
-        el.style.setProperty("--m2", `${19 + 13 * sp}%`);
-        // fade out towards the hero's bottom edge, allowing for the lag below
-        el.style.setProperty("--f2", `${125 - 25 * Math.min(1, sp / 0.1) - 30 * sp}%`);
-        el.style.transform = `translate3d(0, ${(gone * 0.3).toFixed(1)}px, 0)`; // lags behind the page
+        el.style.setProperty("--m1", `${14.5 + 14 * sp}%`);
+        el.style.setProperty("--m2", `${19 + 16 * sp}%`);
+        el.style.setProperty("--f2", `${100 - 100 * sp + 20 * (1 - Math.min(1, sp / 0.08))}%`);
+        el.style.transform = `translate3d(0, ${gone.toFixed(1)}px, 0)`;
+        const shift = (gone / (el.clientWidth / DESIGN_W)) * 0.36;
+        layerEls.current.forEach((layer, li) => {
+          if (!layer) return;
+          const dir = li % 2 ? -1 : 1; // even layers are the left side
+          layer.style.transformOrigin = `${dir > 0 ? 12 : 88}% 50%`;
+          layer.style.transform = `translateX(${(dir * shift).toFixed(1)}px) scale(${(1 + 0.3 * sp).toFixed(4)})`;
+        });
       }
-      const pull = 1 - 0.13 * sp;
-      const zoom = 260 * sp;
-      const split = 1 - 0.07 * sp;
 
       for (const { k, item: it } of flat) {
         const node = cards.current[k];
@@ -135,7 +142,7 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
           node.style.visibility = "visible";
           shown[k] = true;
         }
-        node.style.transform = `translateZ(${zoom.toFixed(1)}px) rotateY(${(it.lam * pull).toFixed(3)}deg) rotateX(${a.toFixed(3)}deg) translateZ(${-R}px) scale(${split.toFixed(4)})`;
+        node.style.transform = `rotateY(${it.lam}deg) rotateX(${a.toFixed(3)}deg) translateZ(${-R}px)`;
       }
       if (visible && !(reduce && q >= 1)) raf = requestAnimationFrame(frame);
     };
