@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Landing sections live in `src/components/site/`, one file per section, composed in `src/routes/index.tsx`. Why: keeps the single-page portfolio easy to reorder.
+- Motion is hand-rolled (CSS keyframes in `src/styles.css` plus the `useScrollFrame`/`useInView` hooks); no animation library. Why: scroll-linked effects write styles directly for smoothness.
