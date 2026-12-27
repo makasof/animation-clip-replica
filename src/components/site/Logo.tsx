@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 
 export function LogoGlyph({ className = "", style }: { className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="0 0 48 48" className={className} style={style} aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="6.4" strokeLinejoin="round">
-        <path d="M7.5 27.5H20.5V20.5a6.4 6.4 0 0 1 12.8 0V37.5" />
+    <svg viewBox="8 8 32 32" className={className} style={style} aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeLinejoin="round">
+        <path d="M18.9 25.9H24" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M24 32.1V20.2a2.35 2.35 0 0 1 4.7 0V32.1" strokeWidth="3.6" />
       </g>
     </svg>
   );

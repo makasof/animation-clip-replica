@@ -1,26 +1,33 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from "react";
-import { TILES, type Tile } from "./tiles";
-import { TileView } from "./TileView";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { STRIP_SCREENS } from "./Screens";
 
 /**
  * Hero backdrop: filmstrips of screens on the inside of a big sphere, seen from its back wall, so the
- * strips bow outwards at mid-height and thin out towards the centre of the page.
+ * strips bow outwards at mid-height. Each strip is its own ring drawn in its own layer (outer strip at
+ * the bottom), so the visible seams are the clean outer edges of the strips nearer the page centre.
  * Measurements are taken at a 1323px-wide design and scaled to the real width.
  */
 const DESIGN_W = 1323;
 const P = 1200; // perspective
 const R = 1000; // sphere radius
 const BACK = 1000; // how far the eye sits behind the sphere's centre
-const COL_STEP = 11; // degrees between strips
-const COLS = [35.5, 46.5, 57.5]; // strip centres either side of straight ahead
-const N = 40; // screens per strip (full ring)
-const STEP = 360 / N;
-const CARD_W = 2 * R * Math.tan((COL_STEP / 2) * (Math.PI / 180)) + 34;
-const CARD_H = 2 * R * Math.tan(Math.PI / N) + 1;
 const ARC = 44; // degrees above/below eye level that can be on screen
-const SPEED = [2.5, 2.1, 1.7]; // degrees per second, inner strip to outer strip
+const RAD = Math.PI / 180;
+
+type Strip = { side: "l" | "r"; depth: 0 | 1 | 2; out: number; inn: number; n: number; speed: number };
+// `out`/`inn` are the strip's edges in degrees from straight ahead; `inn` runs under the next strip.
+const STRIPS: Strip[] = [
+  { side: "l", depth: 0, out: 62, inn: 37, n: 24, speed: 1.7 },
+  { side: "r", depth: 0, out: 62, inn: 41, n: 24, speed: 1.7 },
+  { side: "l", depth: 1, out: 49, inn: 36.5, n: 44, speed: 2.1 },
+  { side: "r", depth: 1, out: 53.75, inn: 40, n: 44, speed: 2.1 },
+  { side: "l", depth: 2, out: 39.85, inn: 32, n: 70, speed: 2.5 },
+  { side: "r", depth: 2, out: 43.2, inn: 35.5, n: 70, speed: 2.5 },
+];
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+type Item = { lam: number; step: number; speed: number; off: number; i: number };
 
 export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
   const root = useRef<HTMLDivElement>(null);
@@ -29,18 +36,22 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
-  const items = useMemo(() => {
-    const out: { col: number; lam: number; i: number; tile: Tile; d: number }[] = [];
-    [-1, 1].forEach((side, s) => {
-      COLS.forEach((c, col) => {
-        for (let i = 0; i < N; i++) {
-          const tile = TILES[(i * 5 + col * 4 + s * 7 + (i === N - 1 ? 6 : 0)) % TILES.length] as Tile;
-          out.push({ col, lam: side * c, i, tile, d: ((i * 7 + col * 5 + s * 3) % 13) * 0.11 });
-        }
+  const layers = useMemo(() => {
+    let k = 0;
+    return STRIPS.map((s, si) => {
+      const seq = STRIP_SCREENS[s.side][s.depth] ?? [];
+      const lam = ((s.out + s.inn) / 2) * (s.side === "l" ? 1 : -1);
+      const w = 2 * R * Math.tan(((s.out - s.inn) / 2) * RAD);
+      const h = 2 * R * Math.tan(Math.PI / s.n) + 0.8;
+      const items = Array.from({ length: s.n }, (_, i) => {
+        const Screen = seq[i % seq.length] as () => ReactNode;
+        const item: Item = { lam, step: 360 / s.n, speed: s.speed, off: si * 3.7, i };
+        return { k: k++, item, Screen, d: ((i * 7 + si * 5) % 13) * 0.11 };
       });
+      return { s, w, h, items };
     });
-    return out;
   }, []);
+  const flat = useMemo(() => layers.flatMap((l) => l.items), [layers]);
 
   useEffect(() => {
     const el = root.current;
@@ -72,12 +83,11 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
       const q = reduce ? 1 : revealAt ? Math.min(1, (now - revealAt) / 1100) : 0;
       const roll = (1 - ease(q)) * 22;
 
-      for (let k = 0; k < items.length; k++) {
-        const it = items[k];
+      for (const { k, item: it } of flat) {
         const node = cards.current[k];
-        if (!it || !node) continue;
+        if (!node) continue;
         // positive angle = below eye level; strips drift upwards
-        let a = (it.i * STEP - t * (SPEED[it.col] ?? 2) + it.col * 3.7 + roll) % 360;
+        let a = (it.i * it.step - t * it.speed + it.off + roll) % 360;
         if (a > 180) a -= 360;
         if (a < -180) a += 360;
         const on = q > 0 && Math.abs(a) <= ARC;
@@ -116,28 +126,33 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
       ro.disconnect();
       io.disconnect();
     };
-  }, [items]);
+  }, [flat]);
 
   return (
     <div ref={root} className="tunnel" data-phase={phase} aria-hidden="true">
-      <div ref={view} className="tunnel-view" style={{ width: DESIGN_W, perspective: P }}>
-        <div className="tunnel-stage" style={{ transform: `translateZ(${P - BACK}px)` }}>
-          {items.map((it, k) => (
-            <div
-              key={k}
-              ref={(n) => {
-                cards.current[k] = n;
-              }}
-              className="tunnel-card"
-              data-side={it.lam > 0 ? "l" : "r"}
-              style={{ width: CARD_W, height: CARD_H, left: -CARD_W / 2, top: -CARD_H / 2, visibility: "hidden" }}
-            >
-              <div className="tunnel-tile" style={{ "--d": `${it.d}s` } as CSSProperties}>
-                <TileView tile={it.tile} />
-              </div>
+      <div ref={view} className="tunnel-view" style={{ width: DESIGN_W }}>
+        {layers.map(({ s, w, h, items }, li) => (
+          <div key={li} className="tunnel-layer" style={{ perspective: P }}>
+            <div className="tunnel-stage" style={{ transform: `translateZ(${P - BACK}px)` }}>
+              {items.map(({ k, Screen, d }) => (
+                <div
+                  key={k}
+                  ref={(n) => {
+                    cards.current[k] = n;
+                  }}
+                  className="tunnel-card"
+                  data-side={s.side}
+                  data-depth={s.depth}
+                  style={{ width: w, height: h, left: -w / 2, top: -h / 2, visibility: "hidden" }}
+                >
+                  <div className="tunnel-tile" style={{ "--d": `${d}s` } as CSSProperties}>
+                    <Screen />
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        ))}
       </div>
     </div>
   );

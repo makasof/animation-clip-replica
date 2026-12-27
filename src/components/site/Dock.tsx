@@ -14,7 +14,7 @@ function Shapes({ ghost, active, glyph }: { ghost: boolean; active: Active; glyp
       <div className="flex h-[52px] w-[52px] items-center justify-center">
         <a href="#top" aria-label="Back to top" className={`flex h-full w-full items-center justify-center text-paper ${inner}`} tabIndex={ghost ? -1 : 0}>
           <span ref={glyph ?? null} className="inline-flex transition-transform duration-500 ease-out">
-            <LogoGlyph className="h-7 w-7" />
+            <LogoGlyph className="h-9 w-9" />
           </span>
         </a>
       </div>

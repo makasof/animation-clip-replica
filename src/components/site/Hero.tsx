@@ -26,9 +26,9 @@ export function Hero() {
         <Tunnel phase={phase} />
       </div>
 
-      <div className="relative z-10 flex -translate-y-3 flex-col items-center px-6 text-center">
+      <div className="relative z-10 flex -translate-y-2.5 flex-col items-center px-6 text-center">
         <div className="intro-pop" style={d(0.55)}>
-          <LogoBadge size={64} />
+          <LogoBadge size={65} />
         </div>
         <div className="intro-rise mt-4 flex items-center gap-2.5" style={d(0.05)}>
           <span className="text-[15px] text-heading">floo.design</span>
@@ -37,14 +37,14 @@ export function Hero() {
             Available for work
           </span>
         </div>
-        <h1 className="intro-rise mt-2 text-[clamp(2.4rem,4.35vw,3.6rem)] leading-[1.08] font-normal tracking-[-0.035em] text-heading" style={d(0.12)}>
+        <h1 className="intro-rise mt-[10.5px] text-[clamp(2.4rem,4.5vw,3.72rem)] leading-[1.042] font-normal tracking-[-0.03em] text-heading" style={d(0.12)}>
           Product designer
           <br />& creative director
         </h1>
-        <div className="intro-rise mt-7 flex flex-wrap items-center justify-center gap-3" style={d(0.2)}>
+        <div className="intro-rise mt-[26.5px] flex flex-wrap items-center justify-center gap-[11px]" style={d(0.2)}>
           <a
             href="#start"
-            className="inline-flex h-11 items-center gap-2.5 rounded-full bg-ink px-7 text-[14px] font-medium text-paper shadow-[inset_0_0_0_1.5px_oklch(1_0_0/0.22),0_6px_16px_-6px_oklch(0_0_0/0.5)] transition-transform duration-300 hover:scale-[1.03]"
+            className="inline-flex h-11 items-center gap-2.5 rounded-full bg-ink px-[27px] text-[14px] font-medium text-paper shadow-[inset_0_0_0_1.5px_oklch(1_0_0/0.22),0_6px_16px_-6px_oklch(0_0_0/0.5)] transition-transform duration-300 hover:scale-[1.03]"
           >
             <span className="intro-pop inline-flex" style={d(0.6)}>
               <CamIcon className="h-3 w-4" />
@@ -59,7 +59,7 @@ export function Hero() {
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" strokeWidth={1.6} />
           </a>
         </div>
-        <p className="intro-rise mt-2.5 font-mono text-[11px] text-heading" style={d(0.28)}>
+        <p className="intro-rise mt-2 font-mono text-[11px] text-heading" style={d(0.28)}>
           Designing since 2018
         </p>
       </div>
