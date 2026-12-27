@@ -9,8 +9,8 @@ export function Hero() {
   // Launch timing: copy first, logo pops in, blank curved panels unfold, then their artwork fades in.
   const [phase, setPhase] = useState<0 | 1 | 2>(0);
   useEffect(() => {
-    const a = window.setTimeout(() => setPhase(1), 3200);
-    const b = window.setTimeout(() => setPhase(2), 4300);
+    const a = window.setTimeout(() => setPhase(1), 3000);
+    const b = window.setTimeout(() => setPhase(2), 3700);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -19,12 +19,7 @@ export function Hero() {
 
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background">
-      <div
-        className="absolute inset-0"
-        style={{ maskImage: "linear-gradient(90deg,#000 0,#000 14.5%,transparent 19%,transparent 81%,#000 85.5%,#000 100%)" }}
-      >
-        <Tunnel phase={phase} />
-      </div>
+      <Tunnel phase={phase} />
 
       <div className="relative z-10 flex -translate-y-2.5 flex-col items-center px-6 text-center">
         <div className="intro-pop" style={d(0.55)}>

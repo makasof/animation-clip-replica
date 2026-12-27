@@ -316,17 +316,19 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; lette
 .dock-row { position: relative; z-index: 1; }
 
 /* hero tunnel */
-.tunnel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tunnel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --m1: 14.5%; --m2: 19%; --f2: 125%;
+  mask-image: linear-gradient(90deg, #000 0, #000 var(--m1), transparent var(--m2), transparent calc(100% - var(--m2)), #000 calc(100% - var(--m1)), #000 100%), linear-gradient(180deg, #000 calc(var(--f2) - 28%), transparent var(--f2));
+  mask-composite: intersect; }
 .tunnel-view { position: absolute; left: 50%; top: 50%; transform-origin: center; }
 .tunnel-stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .tunnel-layer { position: absolute; inset: 0; }
-.tunnel-card { position: absolute; overflow: hidden; opacity: 0; container-type: inline-size; background: linear-gradient(270deg, oklch(0.985 0.002 260), oklch(0.91 0.004 265)); will-change: transform, opacity; }
+.tunnel-card { position: absolute; overflow: hidden; container-type: inline-size; background: linear-gradient(270deg, oklch(0.985 0.002 260), oklch(0.91 0.004 265)); will-change: transform, opacity; }
 .tunnel-card[data-side="r"] { background: linear-gradient(90deg, oklch(0.985 0.002 260), oklch(0.91 0.004 265)); }
 .tunnel-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, transparent 38%, oklch(0.45 0.015 265 / 0.42)); }
 .tunnel-card[data-side="r"]::after { background: linear-gradient(90deg, transparent 38%, oklch(0.45 0.015 265 / 0.42)); }
 .tunnel-card[data-depth="0"]::after { opacity: 0.12; }
 .tunnel-card[data-depth="2"]::after { opacity: 0.6; }
-.tunnel-tile { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; transition-delay: var(--d, 0s); }
+.tunnel-tile { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s ease; transition-delay: var(--d, 0s); }
 .tunnel[data-phase="2"] .tunnel-tile { opacity: 1; }
 .tunnel-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tile-text em { position: absolute; top: 6cqw; left: 9cqw; right: 9cqw; height: 2.2cqw; border-radius: 99px; opacity: 0.3; background: linear-gradient(90deg, currentColor 0 13%, transparent 13% 42%, currentColor 42% 52%, transparent 52% 56%, currentColor 56% 66%, transparent 66% 84%, currentColor 84%); }

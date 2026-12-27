@@ -3,7 +3,8 @@ import { STRIP_SCREENS } from "./Screens";
 
 /**
  * Hero backdrop: filmstrips of screens on the inside of a big sphere, seen from its back wall, so the
- * strips bow outwards at mid-height. Each strip is its own ring drawn in its own layer (outer strip at
+ * strips bow outwards at mid-height. On load the blank strips wipe up from the bottom, then screens fade in;
+ * scrolling away zooms in, pulls the strips towards the centre, splits the screens apart and fades the bottom out. Each strip is its own ring drawn in its own layer (outer strip at
  * the bottom), so the visible seams are the clean outer edges of the strips nearer the page centre.
  * Measurements are taken at a 1323px-wide design and scaled to the real width.
  */
@@ -17,15 +18,17 @@ const RAD = Math.PI / 180;
 type Strip = { side: "l" | "r"; depth: 0 | 1 | 2; out: number; inn: number; n: number; speed: number };
 // `out`/`inn` are the strip's edges in degrees from straight ahead; `inn` runs under the next strip.
 const STRIPS: Strip[] = [
-  { side: "l", depth: 0, out: 62, inn: 37, n: 24, speed: 1.7 },
-  { side: "r", depth: 0, out: 62, inn: 41, n: 24, speed: 1.7 },
-  { side: "l", depth: 1, out: 49, inn: 36.5, n: 44, speed: 2.1 },
-  { side: "r", depth: 1, out: 53.75, inn: 40, n: 44, speed: 2.1 },
-  { side: "l", depth: 2, out: 39.85, inn: 32, n: 70, speed: 2.5 },
-  { side: "r", depth: 2, out: 43.2, inn: 35.5, n: 70, speed: 2.5 },
+  { side: "l", depth: 0, out: 62, inn: 37, n: 24, speed: 9.9 },
+  { side: "r", depth: 0, out: 62, inn: 41, n: 24, speed: 9.9 },
+  { side: "l", depth: 1, out: 49, inn: 36.5, n: 44, speed: 7.6 },
+  { side: "r", depth: 1, out: 53.75, inn: 40, n: 44, speed: 7.6 },
+  { side: "l", depth: 2, out: 39.85, inn: 32, n: 70, speed: 5.5 },
+  { side: "r", depth: 2, out: 43.2, inn: 35.5, n: 70, speed: 5.5 },
 ];
 
 const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+const WIPE_MS = 700;
+const WIPE_DELAY = [0, 50, 130, 90, 210, 170]; // ms, per strip
 
 type Item = { lam: number; step: number; speed: number; off: number; i: number };
 
@@ -33,6 +36,7 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
   const root = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLDivElement | null)[]>([]);
+  const layerEls = useRef<(HTMLDivElement | null)[]>([]);
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
@@ -46,7 +50,7 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
       const items = Array.from({ length: s.n }, (_, i) => {
         const Screen = seq[i % seq.length] as () => ReactNode;
         const item: Item = { lam, step: 360 / s.n, speed: s.speed, off: si * 3.7, i };
-        return { k: k++, item, Screen, d: ((i * 7 + si * 5) % 13) * 0.11 };
+        return { k: k++, item, Screen, d: ((i * 7 + si * 5) % 13) * 0.2 };
       });
       return { s, w, h, items };
     });
@@ -73,15 +77,44 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
     let t = 0;
     let revealAt = 0;
     const shown: boolean[] = [];
+    let lastSp = -1;
 
     const frame = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!reduce) t += dt;
       if (phaseRef.current >= 1 && !revealAt) revealAt = now;
-      // blank panels roll up from the bottom over ~1s
-      const q = reduce ? 1 : revealAt ? Math.min(1, (now - revealAt) / 1100) : 0;
-      const roll = (1 - ease(q)) * 22;
+      const since = revealAt ? now - revealAt : -1;
+      const q = reduce ? 1 : since < 0 ? 0 : Math.min(1, since / (WIPE_MS + 210));
+      const roll = (1 - ease(q)) * 12;
+
+      // blank strips wipe up from the bottom, each with a slightly tilted top edge
+      layerEls.current.forEach((layer, li) => {
+        if (!layer) return;
+        const w = reduce ? 1 : since < 0 ? 0 : Math.min(1, Math.max(0, (since - (WIPE_DELAY[li] ?? 0)) / WIPE_MS));
+        if (w >= 1) {
+          if (layer.style.clipPath !== "none") layer.style.clipPath = "none";
+          return;
+        }
+        const y = (1 - ease(w)) * 106;
+        const tilt = li % 2 ? 3 : -3;
+        layer.style.clipPath = `polygon(0 ${y + tilt}%, 100% ${y - tilt}%, 100% 100%, 0 100%)`;
+      });
+
+      // scrolling away from the hero
+      const gone = reduce ? 0 : Math.max(0, -(el.parentElement ?? el).getBoundingClientRect().top);
+      const sp = Math.min(1, gone / Math.max(1, el.clientHeight));
+      if (sp !== lastSp) {
+        lastSp = sp;
+        el.style.setProperty("--m1", `${14.5 + 9 * sp}%`);
+        el.style.setProperty("--m2", `${19 + 13 * sp}%`);
+        // fade out towards the hero's bottom edge, allowing for the lag below
+        el.style.setProperty("--f2", `${125 - 25 * Math.min(1, sp / 0.1) - 30 * sp}%`);
+        el.style.transform = `translate3d(0, ${(gone * 0.3).toFixed(1)}px, 0)`; // lags behind the page
+      }
+      const pull = 1 - 0.13 * sp;
+      const zoom = 260 * sp;
+      const split = 1 - 0.07 * sp;
 
       for (const { k, item: it } of flat) {
         const node = cards.current[k];
@@ -102,9 +135,7 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
           node.style.visibility = "visible";
           shown[k] = true;
         }
-        const fromBottom = (ARC - a) / (2 * ARC);
-        node.style.opacity = Math.min(1, Math.max(0, (q * 1.35 - fromBottom) / 0.35)).toFixed(3);
-        node.style.transform = `rotateY(${it.lam}deg) rotateX(${a.toFixed(3)}deg) translateZ(${-R}px)`;
+        node.style.transform = `translateZ(${zoom.toFixed(1)}px) rotateY(${(it.lam * pull).toFixed(3)}deg) rotateX(${a.toFixed(3)}deg) translateZ(${-R}px) scale(${split.toFixed(4)})`;
       }
       if (visible && !(reduce && q >= 1)) raf = requestAnimationFrame(frame);
     };
@@ -132,7 +163,14 @@ export function Tunnel({ phase }: { phase: 0 | 1 | 2 }) {
     <div ref={root} className="tunnel" data-phase={phase} aria-hidden="true">
       <div ref={view} className="tunnel-view" style={{ width: DESIGN_W }}>
         {layers.map(({ s, w, h, items }, li) => (
-          <div key={li} className="tunnel-layer" style={{ perspective: P }}>
+          <div
+            key={li}
+            ref={(n) => {
+              layerEls.current[li] = n;
+            }}
+            className="tunnel-layer"
+            style={{ perspective: P, clipPath: "polygon(0 110%, 100% 110%, 100% 111%, 0 111%)" }}
+          >
             <div className="tunnel-stage" style={{ transform: `translateZ(${P - BACK}px)` }}>
               {items.map(({ k, Screen, d }) => (
                 <div
