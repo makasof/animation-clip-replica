@@ -3,10 +3,8 @@ import type { CSSProperties } from "react";
 export function LogoGlyph({ className = "", style }: { className?: string; style?: CSSProperties }) {
   return (
     <svg viewBox="0 0 48 48" className={className} style={style} aria-hidden="true">
-      <g fill="none" stroke="currentColor" strokeWidth="4.6">
-        <path d="M21 35V21a7 7 0 0 1 7-7" />
-        <path d="M12 26h9" />
-        <path d="M33.5 12v23" />
+      <g fill="none" stroke="currentColor" strokeWidth="6.4" strokeLinejoin="round">
+        <path d="M7.5 27.5H20.5V20.5a6.4 6.4 0 0 1 12.8 0V37.5" />
       </g>
     </svg>
   );
@@ -15,7 +13,7 @@ export function LogoGlyph({ className = "", style }: { className?: string; style
 export function LogoBadge({ size = 64, className = "" }: { size?: number; className?: string }) {
   return (
     <span className={`inline-flex items-center justify-center rounded-full bg-ink text-paper ${className}`} style={{ width: size, height: size }}>
-      <LogoGlyph className="h-[62%] w-[62%]" />
+      <LogoGlyph className="h-[68%] w-[68%]" />
     </span>
   );
 }

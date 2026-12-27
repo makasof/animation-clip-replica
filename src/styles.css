@@ -258,7 +258,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; lette
 .sphere-tile { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease; transition-delay: var(--d, 0s); }
 .sphere[data-phase="2"] .sphere-tile { opacity: 1; }
 .sphere-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tile-text { display: flex; flex-direction: column; justify-content: center; padding: 9cqw; font-size: 11cqw; line-height: 1.05; letter-spacing: -0.03em; font-weight: 500; }
+.tile-text { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 9cqw; font-size: 11cqw; line-height: 1.05; letter-spacing: -0.03em; font-weight: 500; }
 .tile-text b { font-weight: 800; }
 .tile-text i { font-style: normal; margin-top: 7cqw; width: 34cqw; height: 9cqw; border-radius: 99px; background: currentColor; opacity: 0.85; }
 .tone-dark { background: var(--mock-dark); color: var(--paper); }
@@ -314,3 +314,16 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; lette
   .draw { stroke-dashoffset: 0 !important; animation: none !important; }
 }
 .dock-row { position: relative; z-index: 1; }
+
+/* hero tunnel */
+.tunnel { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.tunnel-view { position: absolute; left: 50%; top: 50%; transform-origin: center; }
+.tunnel-stage { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+.tunnel-card { position: absolute; overflow: hidden; opacity: 0; container-type: inline-size; background: linear-gradient(90deg, oklch(0.975 0.002 260), oklch(0.9 0.004 265)); will-change: transform, opacity; }
+.tunnel-card[data-side="r"] { background: linear-gradient(270deg, oklch(0.975 0.002 260), oklch(0.9 0.004 265)); }
+.tunnel-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 40%, oklch(0.35 0.01 280 / 0.14)); }
+.tunnel-card[data-side="r"]::after { background: linear-gradient(270deg, transparent 40%, oklch(0.35 0.01 280 / 0.14)); }
+.tunnel-tile { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; transition-delay: var(--d, 0s); }
+.tunnel[data-phase="2"] .tunnel-tile { opacity: 1; }
+.tunnel-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-text em { position: absolute; top: 6cqw; left: 9cqw; right: 9cqw; height: 2.2cqw; border-radius: 99px; opacity: 0.3; background: linear-gradient(90deg, currentColor 0 13%, transparent 13% 42%, currentColor 42% 52%, transparent 52% 56%, currentColor 56% 66%, transparent 66% 84%, currentColor 84%); }

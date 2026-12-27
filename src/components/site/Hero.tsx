@@ -1,17 +1,16 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
-import { Sphere } from "./Sphere";
+import { Tunnel } from "./Tunnel";
 import { CamIcon, LogoBadge } from "./Logo";
 
-const HERO_COLS = [-56, -48.5, -41, 41, 48.5, 56];
 const d = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
 export function Hero() {
   // Launch timing: copy first, logo pops in, blank curved panels unfold, then their artwork fades in.
   const [phase, setPhase] = useState<0 | 1 | 2>(0);
   useEffect(() => {
-    const a = window.setTimeout(() => setPhase(1), 3300);
-    const b = window.setTimeout(() => setPhase(2), 4800);
+    const a = window.setTimeout(() => setPhase(1), 3200);
+    const b = window.setTimeout(() => setPhase(2), 4300);
     return () => {
       window.clearTimeout(a);
       window.clearTimeout(b);
@@ -22,12 +21,12 @@ export function Hero() {
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background">
       <div
         className="absolute inset-0"
-        style={{ maskImage: "linear-gradient(90deg,#000 0,#000 15%,transparent 21%,transparent 79%,#000 85%,#000 100%)" }}
+        style={{ maskImage: "linear-gradient(90deg,#000 0,#000 14.5%,transparent 19%,transparent 81%,#000 85.5%,#000 100%)" }}
       >
-        <Sphere cols={HERO_COLS} radius={1000} cardW={128} cardH={258} count={24} pFactor={0.4} speed={1.6} maxRow={52} phase={phase} />
+        <Tunnel phase={phase} />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center px-6 text-center">
+      <div className="relative z-10 flex -translate-y-3 flex-col items-center px-6 text-center">
         <div className="intro-pop" style={d(0.55)}>
           <LogoBadge size={64} />
         </div>
@@ -38,7 +37,7 @@ export function Hero() {
             Available for work
           </span>
         </div>
-        <h1 className="intro-rise mt-3 text-[clamp(2.4rem,4.35vw,3.6rem)] leading-[1.08] font-normal tracking-[-0.035em] text-heading" style={d(0.12)}>
+        <h1 className="intro-rise mt-2 text-[clamp(2.4rem,4.35vw,3.6rem)] leading-[1.08] font-normal tracking-[-0.035em] text-heading" style={d(0.12)}>
           Product designer
           <br />& creative director
         </h1>
@@ -60,7 +59,7 @@ export function Hero() {
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" strokeWidth={1.6} />
           </a>
         </div>
-        <p className="intro-rise mt-3 font-mono text-[11px] text-heading" style={d(0.28)}>
+        <p className="intro-rise mt-2.5 font-mono text-[11px] text-heading" style={d(0.28)}>
           Designing since 2018
         </p>
       </div>

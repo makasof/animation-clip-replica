@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from "react";
 import { TILES, type Tile } from "./tiles";
+import { TileView } from "./TileView";
 
 type Props = {
   cols: number[]; // column angles in degrees (0 = straight ahead)
@@ -15,17 +16,6 @@ type Props = {
   centerFade?: boolean;
   className?: string;
 };
-
-function TileView({ tile }: { tile: Tile }) {
-  if (tile.kind === "img") return <img src={tile.src} alt="" loading="lazy" decoding="async" />;
-  return (
-    <div className={`tile-text h-full w-full tone-${tile.tone}`}>
-      <span>{tile.a}</span>
-      {tile.b ? <b>{tile.b}</b> : null}
-      <i />
-    </div>
-  );
-}
 
 /** Cards placed on the inside of a sphere, viewed from its centre. Each column is a ring that slowly rotates. */
 export function Sphere({ cols, radius, cardW, cardH, count, pFactor, speed, maxRow, phase = 2, tone = "light", centerFade = false, className = "" }: Props) {
